@@ -23,7 +23,7 @@ export const RECIPES = [
 
 export const CAMPFIRE_RADIUS = 230; // lit ground wolves refuse to enter
 export const CAMPFIRE_BURN_SECONDS = 25; // one wood per this many seconds
-export const TORCH_RADIUS = 140;
+export const TORCH_RADIUS = 190;
 export const TORCH_SECONDS = 120;
 
 export function nearestCampfire(state, x, y, maxDist = 90) {

@@ -33,9 +33,9 @@ export function drawHUD(state, ctx) {
   bar(ctx, 24, 26, 270, 22, p.hp / p.maxHp, p.hp < 30 ? '#e84a4a' : '#58b368', `❤  ${Math.ceil(p.hp)} / ${p.maxHp}`);
   bar(ctx, 24, 56, 270, 22, p.hunger / p.maxHunger, p.hunger < 30 ? '#e8a13c' : '#d8a24a', `🍖  ${Math.ceil(p.hunger)} / ${p.maxHunger}`);
 
-  // top-centre: the day clock
+  // top-centre: the day clock + the objective, so the goal reads at a glance
   const clockW = 250;
-  panel(ctx, VIEW_W / 2 - clockW / 2, 12, clockW, 52);
+  panel(ctx, VIEW_W / 2 - clockW / 2, 12, clockW, 78);
   ctx.fillStyle = '#ffe9b0';
   ctx.font = 'bold 19px Georgia, serif';
   ctx.textAlign = 'center';
@@ -44,6 +44,14 @@ export function drawHUD(state, ctx) {
   ctx.fillStyle = darkness(state) > 0.4 ? '#9fb6d8' : '#cfe3a8';
   ctx.font = '14px Georgia, serif';
   ctx.fillText(isNight(state) ? 'Night — stay by the fire' : 'Day — gather while it lasts', VIEW_W / 2, 50);
+  const alive = state.wolves.filter((w) => !w.dead).length;
+  let objective;
+  if (state.mode === 'won') objective = `Night ${Math.max(1, state.day - 1)} survived — Day ${state.day} begins`;
+  else if (isNight(state)) objective = alive > 0 ? `Survive the night — ${alive} ${alive === 1 ? 'wolf' : 'wolves'} left` : 'Survive the night — hold the fire';
+  else objective = 'Gather & build — wolves come at 19:00';
+  ctx.fillStyle = '#ffd27a';
+  ctx.font = 'bold 13px Georgia, serif';
+  ctx.fillText(objective, VIEW_W / 2, 70);
 
   // top-right: the pack (inventory) — bigger slots, so counts read at a glance
   const invX = VIEW_W - 14 - SLOT_ORDER.length * 72;
@@ -113,9 +121,10 @@ export function drawHUD(state, ctx) {
     by += b.sub ? 92 : 62;
   }
 
-  // low-health vignette
-  if (p.hp < 30 && state.mode === 'playing') {
-    const pulse = 0.12 + 0.08 * Math.sin(state.time * 5);
+  // low-health vignette, plus the staged bite flash (a wolf just landed a bite)
+  const bite = state.biteFlash || 0;
+  if ((p.hp < 30 || bite > 0) && state.mode === 'playing') {
+    const pulse = bite > 0 ? bite : 0.12 + 0.08 * Math.sin(state.time * 5);
     const grad = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.35, VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.75);
     grad.addColorStop(0, 'rgba(180,0,0,0)');
     grad.addColorStop(1, `rgba(180,0,0,${pulse})`);
@@ -194,15 +203,15 @@ export function drawEnd(state, ctx) {
   ctx.fillStyle = won ? 'rgba(46,32,10,0.45)' : 'rgba(20,6,6,0.72)';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   ctx.textAlign = 'center';
+  const s = state.stats;
   ctx.fillStyle = won ? '#ffe9b0' : '#ff8a8a';
   ctx.font = 'bold 52px Georgia, serif';
-  ctx.fillText(won ? 'You survived the night!' : 'The night took you…', VIEW_W / 2, 260);
+  ctx.fillText(won ? `You survived Night ${Math.max(1, s.nightsSurvived)}!` : 'The night took you…', VIEW_W / 2, 260);
   ctx.fillStyle = '#e8e0c8';
   ctx.font = '19px Georgia, serif';
   ctx.fillText(won ? 'Dawn breaks over the clearing. The wolves are gone — for now.' : state.endReason, VIEW_W / 2, 306);
   ctx.font = '16px Georgia, serif';
-  const s = state.stats;
-  ctx.fillText(`Gathered ${s.gathered} · Crafted ${s.crafted} · Wolves driven off ${s.wolvesDrivenOff}`, VIEW_W / 2, 360);
+  ctx.fillText(`Gathered ${s.gathered} · Crafted ${s.crafted} · Wolves driven off ${s.wolvesDrivenOff} · Nights survived ${s.nightsSurvived}`, VIEW_W / 2, 360);
   ctx.fillStyle = '#ffe9b0';
   ctx.font = 'bold 20px Georgia, serif';
   ctx.fillText('Press R to play again', VIEW_W / 2, 420);
