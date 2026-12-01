@@ -52,7 +52,7 @@ export function render(state, ctx) {
   for (const d of drawables) d.draw();
 
   // floating "+1 Wood" texts and sparks
-  ctx.font = 'bold 15px Georgia, serif';
+  ctx.font = 'bold 19px Georgia, serif';
   ctx.textAlign = 'center';
   for (const f of state.floaters) {
     ctx.globalAlpha = Math.min(1, f.life / f.maxLife + 0.3);
@@ -287,12 +287,12 @@ function drawCampfire(ctx, f, state) {
     ctx.fill();
     // fuel pips
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
-    ctx.font = '11px Georgia, serif';
+    ctx.font = '13px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText(`🔥 ${Math.ceil(f.fuel)}s`, 0, -44);
   } else {
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.font = '11px Georgia, serif';
+    ctx.font = '13px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText('dead fire — press E with wood to relight', 0, -44);
   }
@@ -302,10 +302,10 @@ function drawCampfire(ctx, f, state) {
 function drawGhost(ctx, g) {
   ctx.save();
   ctx.translate(g.x, g.y);
-  ctx.globalAlpha = 0.55;
+  ctx.globalAlpha = 0.75;
   ctx.setLineDash([6, 4]);
   ctx.strokeStyle = g.ok ? '#ffe9b0' : '#ff6b6b';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 3;
   if (g.kind === 'campfire') {
     ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = g.ok ? 'rgba(255,157,46,0.35)' : 'rgba(255,107,107,0.25)';
@@ -341,7 +341,10 @@ function drawWolf(ctx, w, state) {
   const face = dx >= 0 ? 1 : -1;
   ctx.scale(face, 1);
   const run = Math.sin(w.phase) * 3;
-  const body = w.state === 'retreating' ? '#5a5f6b' : '#4a4f5e';
+  // at night the pack must read as a threat, not melt into the dark:
+  // a lighter slate body with a moonlit rim and glowing red eyes
+  const night = isNight(state);
+  const body = w.state === 'retreating' ? '#5a5f6b' : (night ? '#707684' : '#4a4f5e');
   // tail
   ctx.strokeStyle = body;
   ctx.lineWidth = 5;
@@ -349,6 +352,11 @@ function drawWolf(ctx, w, state) {
   // body
   ctx.fillStyle = body;
   ctx.beginPath(); ctx.ellipse(0, -8, 24, 11, 0, 0, Math.PI * 2); ctx.fill();
+  if (night) {
+    ctx.strokeStyle = 'rgba(190,205,235,0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(0, -8, 24, 11, 0, 0, Math.PI * 2); ctx.stroke();
+  }
   // legs
   ctx.strokeStyle = '#3a3f4c';
   ctx.lineWidth = 4;
@@ -363,15 +371,22 @@ function drawWolf(ctx, w, state) {
   ctx.beginPath(); ctx.arc(22, -16, 11, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.moveTo(14, -24); ctx.lineTo(17, -34); ctx.lineTo(21, -25); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.moveTo(24, -25); ctx.lineTo(28, -34); ctx.lineTo(31, -24); ctx.closePath(); ctx.fill();
-  // snout + eye (red at night, amber by day)
+  // snout + eye (glowing red at night, amber by day)
   ctx.fillStyle = '#33373f';
   ctx.beginPath(); ctx.ellipse(32, -13, 7, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = isNight(state) ? '#ff4a3d' : '#ffb347';
-  ctx.beginPath(); ctx.arc(24, -19, isNight(state) ? 3 : 2.2, 0, Math.PI * 2); ctx.fill();
+  if (isNight(state)) {
+    ctx.fillStyle = 'rgba(255,74,61,0.35)';
+    ctx.beginPath(); ctx.arc(24, -19, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff4a3d';
+    ctx.beginPath(); ctx.arc(24, -19, 3.5, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.fillStyle = '#ffb347';
+    ctx.beginPath(); ctx.arc(24, -19, 2.2, 0, Math.PI * 2); ctx.fill();
+  }
   // howl cue while the pack announces itself
   if (w.howl > 0) {
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.font = 'bold 13px Georgia, serif';
+    ctx.font = 'bold 15px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText('Awooo!', 0, -44);
   }
@@ -439,7 +454,7 @@ function drawPlayer(ctx, state) {
     const node = nearestNodeForPrompt(state);
     if (node) {
       ctx.save();
-      ctx.font = 'bold 13px Georgia, serif';
+      ctx.font = 'bold 15px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(20,26,20,0.75)';
       const label = `Press E — gather ${node.kind === 'tree' ? 'wood' : node.kind === 'rock' ? 'stone' : 'berries'}`;

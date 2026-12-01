@@ -21,96 +21,96 @@ function bar(ctx, x, y, w, h, frac, color, label) {
     ctx.beginPath(); ctx.roundRect(x + 1, y + 1, (w - 2) * Math.max(0, Math.min(1, frac)), h - 2, 5); ctx.fill();
   }
   ctx.fillStyle = '#fff';
-  ctx.font = 'bold 12px Georgia, serif';
+  ctx.font = 'bold 15px Georgia, serif';
   ctx.textAlign = 'left';
-  ctx.fillText(label, x + 8, y + h / 2 + 4);
+  ctx.fillText(label, x + 8, y + h / 2 + 5);
 }
 
 export function drawHUD(state, ctx) {
   const p = state.player;
-  // top-left: health + hunger
-  panel(ctx, 14, 12, 250, 64);
-  bar(ctx, 24, 22, 230, 18, p.hp / p.maxHp, p.hp < 30 ? '#e84a4a' : '#58b368', `❤  ${Math.ceil(p.hp)} / ${p.maxHp}`);
-  bar(ctx, 24, 46, 230, 18, p.hunger / p.maxHunger, p.hunger < 30 ? '#e8a13c' : '#d8a24a', `🍖  ${Math.ceil(p.hunger)} / ${p.maxHunger}`);
+  // top-left: health + hunger (large, so they read on a small contact sheet)
+  panel(ctx, 14, 12, 300, 80);
+  bar(ctx, 24, 26, 270, 22, p.hp / p.maxHp, p.hp < 30 ? '#e84a4a' : '#58b368', `❤  ${Math.ceil(p.hp)} / ${p.maxHp}`);
+  bar(ctx, 24, 56, 270, 22, p.hunger / p.maxHunger, p.hunger < 30 ? '#e8a13c' : '#d8a24a', `🍖  ${Math.ceil(p.hunger)} / ${p.maxHunger}`);
 
   // top-centre: the day clock
-  const clockW = 210;
-  panel(ctx, VIEW_W / 2 - clockW / 2, 12, clockW, 44);
+  const clockW = 250;
+  panel(ctx, VIEW_W / 2 - clockW / 2, 12, clockW, 52);
   ctx.fillStyle = '#ffe9b0';
-  ctx.font = 'bold 16px Georgia, serif';
+  ctx.font = 'bold 19px Georgia, serif';
   ctx.textAlign = 'center';
   const icon = isNight(state) ? '🌙' : '☀️';
-  ctx.fillText(`${icon}  ${clockText(state)}`, VIEW_W / 2, 30);
+  ctx.fillText(`${icon}  ${clockText(state)}`, VIEW_W / 2, 33);
   ctx.fillStyle = darkness(state) > 0.4 ? '#9fb6d8' : '#cfe3a8';
-  ctx.font = '12px Georgia, serif';
-  ctx.fillText(isNight(state) ? 'Night — stay by the fire' : 'Day — gather while it lasts', VIEW_W / 2, 47);
+  ctx.font = '14px Georgia, serif';
+  ctx.fillText(isNight(state) ? 'Night — stay by the fire' : 'Day — gather while it lasts', VIEW_W / 2, 50);
 
-  // top-right: the pack (inventory)
-  const invX = VIEW_W - 14 - SLOT_ORDER.length * 62;
-  panel(ctx, invX, 12, SLOT_ORDER.length * 62, 76);
+  // top-right: the pack (inventory) — bigger slots, so counts read at a glance
+  const invX = VIEW_W - 14 - SLOT_ORDER.length * 72;
+  panel(ctx, invX, 12, SLOT_ORDER.length * 72, 88);
   SLOT_ORDER.forEach((kind, i) => {
-    const x = invX + 8 + i * 62;
+    const x = invX + 8 + i * 72;
     ctx.fillStyle = 'rgba(255,255,255,0.12)';
-    ctx.beginPath(); ctx.roundRect(x, 20, 48, 44, 8); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(x, 22, 56, 52, 8); ctx.fill();
     ctx.fillStyle = SLOT_COLORS[kind];
-    ctx.beginPath(); ctx.arc(x + 24, 34, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 28, 38, 11, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#fff';
-    ctx.font = 'bold 14px Georgia, serif';
+    ctx.font = 'bold 17px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText(String(state.inventory[kind]), x + 24, 58);
-    ctx.font = '10px Georgia, serif';
+    ctx.fillText(String(state.inventory[kind]), x + 28, 66);
+    ctx.font = '12px Georgia, serif';
     ctx.fillStyle = '#d8cfae';
-    ctx.fillText(SLOT_LABELS[kind], x + 24, 80);
+    ctx.fillText(SLOT_LABELS[kind], x + 28, 90);
   });
   // torch time under the pack
   if (state.torchTime > 0) {
     ctx.fillStyle = '#ffb347';
-    ctx.font = 'bold 12px Georgia, serif';
+    ctx.font = 'bold 14px Georgia, serif';
     ctx.textAlign = 'right';
-    ctx.fillText(`🔥 Torch ${Math.ceil(state.torchTime)}s`, VIEW_W - 20, 102);
+    ctx.fillText(`🔥 Torch ${Math.ceil(state.torchTime)}s`, VIEW_W - 20, 112);
   }
 
   // bottom: controls
   ctx.fillStyle = 'rgba(18,24,20,0.6)';
-  ctx.font = '13px Georgia, serif';
+  ctx.font = '15px Georgia, serif';
   ctx.textAlign = 'center';
   const help = 'WASD move · E gather / interact · Space swing axe · Q craft · F eat berry · click: gather or swing';
   const hw = ctx.measureText(help).width + 20;
-  ctx.beginPath(); ctx.roundRect(VIEW_W / 2 - hw / 2, VIEW_H - 30, hw, 22, 9); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(VIEW_W / 2 - hw / 2, VIEW_H - 34, hw, 26, 9); ctx.fill();
   ctx.fillStyle = '#e8e0c8';
-  ctx.fillText(help, VIEW_W / 2, VIEW_H - 15);
+  ctx.fillText(help, VIEW_W / 2, VIEW_H - 16);
 
   // placement ghost hint
   if (state.ghost) {
     const g = state.ghost;
     ctx.fillStyle = g.ok ? '#ffe9b0' : '#ff8a8a';
-    ctx.font = 'bold 14px Georgia, serif';
+    ctx.font = 'bold 16px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText(g.ok ? 'Click or press Enter to place — Esc to cancel' : 'Cannot build here', VIEW_W / 2, VIEW_H - 44);
+    ctx.fillText(g.ok ? 'Click or press Enter to place — Esc to cancel' : 'Cannot build here', VIEW_W / 2, VIEW_H - 50);
   }
 
   // craft menu
   if (state.craftMenu) drawCraftMenu(state, ctx);
 
   // banners
-  let by = 110;
+  let by = 116;
   for (const b of state.banners) {
     const a = Math.min(1, b.life / 0.8);
     ctx.globalAlpha = a;
     ctx.fillStyle = 'rgba(18,24,20,0.8)';
-    ctx.font = 'bold 26px Georgia, serif';
+    ctx.font = 'bold 30px Georgia, serif';
     const w = ctx.measureText(b.text).width + 40;
-    ctx.beginPath(); ctx.roundRect(VIEW_W / 2 - w / 2, by, w, 44, 10); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(VIEW_W / 2 - w / 2, by, w, 50, 10); ctx.fill();
     ctx.fillStyle = '#ffe9b0';
     ctx.textAlign = 'center';
-    ctx.fillText(b.text, VIEW_W / 2, by + 30);
+    ctx.fillText(b.text, VIEW_W / 2, by + 34);
     if (b.sub) {
-      ctx.font = '14px Georgia, serif';
+      ctx.font = '15px Georgia, serif';
       ctx.fillStyle = '#e8e0c8';
-      ctx.fillText(b.sub, VIEW_W / 2, by + 62);
+      ctx.fillText(b.sub, VIEW_W / 2, by + 70);
     }
     ctx.globalAlpha = 1;
-    by += b.sub ? 84 : 56;
+    by += b.sub ? 92 : 62;
   }
 
   // low-health vignette
@@ -125,24 +125,24 @@ export function drawHUD(state, ctx) {
 }
 
 function drawCraftMenu(state, ctx) {
-  const w = 460; const h = 34 + RECIPES.length * 72;
+  const w = 500; const h = 34 + RECIPES.length * 72;
   const x = 30; const y = VIEW_H / 2 - h / 2; // left side: the world stays visible
   panel(ctx, x, y, w, h, 0.92);
   ctx.fillStyle = '#ffe9b0';
-  ctx.font = 'bold 18px Georgia, serif';
+  ctx.font = 'bold 20px Georgia, serif';
   ctx.textAlign = 'left';
-  ctx.fillText('Craft — Q to close', x + 18, y + 26);
+  ctx.fillText('Craft — Q to close', x + 18, y + 27);
   RECIPES.forEach((r, i) => {
     const ry = y + 38 + i * 72;
     const afford = hasItems(state, r.cost);
     ctx.fillStyle = i === state.craftChoice ? 'rgba(255,220,150,0.18)' : 'rgba(255,255,255,0.05)';
     ctx.beginPath(); ctx.roundRect(x + 10, ry, w - 20, 64, 8); ctx.fill();
     ctx.fillStyle = afford ? '#ffe9b0' : '#9a8f78';
-    ctx.font = 'bold 15px Georgia, serif';
+    ctx.font = 'bold 16px Georgia, serif';
     const cost = Object.entries(r.cost).map(([k, v]) => `${v} ${k}`).join(' + ');
-    ctx.fillText(`[${r.key}] ${r.name} — ${cost}`, x + 22, ry + 20);
+    ctx.fillText(`[${r.key}] ${r.name} — ${cost}`, x + 22, ry + 21);
     ctx.fillStyle = afford ? '#e8e0c8' : '#8a8071';
-    ctx.font = '12px Georgia, serif';
+    ctx.font = '13px Georgia, serif';
     // the description wraps to two lines inside the row
     const words = r.desc.split(' ');
     const lines = ['', ''];
@@ -156,7 +156,7 @@ function drawCraftMenu(state, ctx) {
     if (lines[1]) ctx.fillText(lines[1], x + 22, ry + 56);
     if (!afford) {
       ctx.fillStyle = '#ff8a8a';
-      ctx.font = 'bold 12px Georgia, serif';
+      ctx.font = 'bold 13px Georgia, serif';
       ctx.textAlign = 'right';
       ctx.fillText('need more', x + w - 22, ry + 20);
       ctx.textAlign = 'left';

@@ -29,26 +29,31 @@ function nearNode(state, kind, x, y, amount) {
   return n;
 }
 
-// Shot 1 — day: gathering wood and berries in a bright clearing.
+// Shot 1 — day: the survivor mid-swing at a tree, berries and stone close by,
+// a rich clearing that reads as gathering at a glance.
 function shotDay() {
   const state = baseShot();
   state.shot = 1;
   state.hour = 10.5;
   state.day = 1;
-  putPlayer(state, WORLD_W / 2, WORLD_H / 2, 1, 0.2);
-  nearNode(state, 'tree', WORLD_W / 2 + 90, WORLD_H / 2 - 10, 3);
-  nearNode(state, 'bush', WORLD_W / 2 - 130, WORLD_H / 2 + 70, 4);
-  nearNode(state, 'rock', WORLD_W / 2 + 190, WORLD_H / 2 + 110, 2);
-  state.inventory.wood = 4;
-  state.inventory.berries = 2;
+  putPlayer(state, WORLD_W / 2, WORLD_H / 2, 1, -0.1);
+  state.player.swing = 0.55;
+  nearNode(state, 'tree', WORLD_W / 2 + 70, WORLD_H / 2 - 10, 3);
+  nearNode(state, 'bush', WORLD_W / 2 - 110, WORLD_H / 2 + 60, 4);
+  nearNode(state, 'rock', WORLD_W / 2 + 150, WORLD_H / 2 + 100, 2);
+  state.inventory.wood = 6;
+  state.inventory.berries = 4;
+  state.inventory.stone = 1;
   state.player.hp = 100;
   state.player.hunger = 92;
-  state.floaters.push({ x: WORLD_W / 2 + 90, y: WORLD_H / 2 - 44, text: '+1 Wood', color: '#ffd27a', life: 1.2, maxLife: 1.2 });
+  state.floaters.push({ x: WORLD_W / 2 + 70, y: WORLD_H / 2 - 52, text: '+1 Wood', color: '#ffd27a', life: 1.2, maxLife: 1.2 });
+  state.floaters.push({ x: WORLD_W / 2 - 110, y: WORLD_H / 2 + 28, text: '+1 Berries', color: '#ff8fb0', life: 1.2, maxLife: 1.2 });
   state.banners.push({ text: 'Day 1 — gather while it lasts', sub: '', life: 99, maxLife: 99 });
   return state;
 }
 
-// Shot 2 — night: wolves closing in, torch lit, campfire glowing.
+// Shot 2 — night: five wolves closing in from all sides, the nearest
+// howling, torch lit, campfire glowing. Wolves sit close enough to read.
 function shotNight() {
   const state = baseShot();
   state.shot = 2;
@@ -65,19 +70,20 @@ function shotNight() {
   state.player.hunger = 54;
   state.wolves = [];
   const spots = [
-    [WORLD_W / 2 - 260, WORLD_H / 2 - 120],
-    [WORLD_W / 2 - 190, WORLD_H / 2 + 150],
-    [WORLD_W / 2 + 300, WORLD_H / 2 - 60],
-    [WORLD_W / 2 + 230, WORLD_H / 2 + 190],
+    [WORLD_W / 2 - 230, WORLD_H / 2 - 110],
+    [WORLD_W / 2 - 180, WORLD_H / 2 + 160],
+    [WORLD_W / 2 + 260, WORLD_H / 2 - 80],
+    [WORLD_W / 2 + 240, WORLD_H / 2 + 180],
+    [WORLD_W / 2 - 40, WORLD_H / 2 - 230],
   ];
-  for (const [x, y] of spots) {
-    state.wolves.push({ x, y, hp: 100, state: 'hunting', biteCd: 0, fleeTime: 0, howl: 0, phase: 1.2, targetWall: null, dead: false });
-  }
+  spots.forEach(([x, y], i) => {
+    state.wolves.push({ x, y, hp: 100, state: 'hunting', biteCd: 0, fleeTime: 0, howl: i === 0 ? 1 : 0, phase: 1.2, targetWall: null, dead: false });
+  });
   state.banners.push({ text: 'Night falls', sub: 'Howls in the dark — the wolf packs are coming!', life: 99, maxLife: 99 });
   return state;
 }
 
-// Shot 3 — craft: the campfire going up, costs on screen.
+// Shot 3 — craft: the campfire going up, a wall already built, costs on screen.
 function shotCraft() {
   const state = baseShot();
   state.shot = 3;
@@ -91,8 +97,9 @@ function shotCraft() {
   state.player.hunger = 81;
   state.craftMenu = true;
   state.craftChoice = 0;
-  // a campfire mid-build beside the survivor, ghost showing the next wall
-  state.campfires.push({ x: WORLD_W / 2 + 280, y: WORLD_H / 2 + 40, fuel: 90, lit: true });
+  // a lit campfire close by, one wall already raised, ghost showing the next wall
+  state.campfires.push({ x: WORLD_W / 2 + 170, y: WORLD_H / 2 + 40, fuel: 90, lit: true });
+  state.walls.push({ x: WORLD_W / 2 + 60, y: WORLD_H / 2 + 140, w: 56, h: 20, hp: 30 });
   state.ghost = { kind: 'wall', x: WORLD_W / 2 + 120, y: WORLD_H / 2 + 120, ok: true };
   nearNode(state, 'tree', WORLD_W / 2 + 260, WORLD_H / 2 - 120, 2);
   return state;
@@ -108,7 +115,9 @@ function shotDawn() {
   state.stats = { gathered: 14, crafted: 3, wolvesDrivenOff: 2, nightsSurvived: 1 };
   putPlayer(state, WORLD_W / 2, WORLD_H / 2, 1, 0);
   state.campfires.push({ x: WORLD_W / 2 + 120, y: WORLD_H / 2 + 50, fuel: 41, lit: true });
+  // a two-segment wall run the survivor built, holding the line
   state.walls.push({ x: WORLD_W / 2 - 140, y: WORLD_H / 2 + 60, w: 56, h: 20, hp: 22 });
+  state.walls.push({ x: WORLD_W / 2 - 84, y: WORLD_H / 2 + 60, w: 56, h: 20, hp: 30 });
   state.inventory.wood = 3;
   state.inventory.stone = 1;
   state.inventory.berries = 1;
@@ -118,6 +127,7 @@ function shotDawn() {
   const spots = [
     [WORLD_W / 2 - 380, WORLD_H / 2 - 160],
     [WORLD_W / 2 - 300, WORLD_H / 2 + 180],
+    [WORLD_W / 2 + 320, WORLD_H / 2 - 140],
   ];
   for (const [x, y] of spots) {
     state.wolves.push({ x, y, hp: 60, state: 'retreating', biteCd: 0, fleeTime: 0, howl: 0, phase: 0.5, targetWall: null, dead: false });

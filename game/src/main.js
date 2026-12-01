@@ -151,7 +151,7 @@ canvas.addEventListener('mousedown', (e) => {
   // Clicking a craft-menu row crafts it.
   if (state.craftMenu) {
     const mx = state.mouse.x; const my = state.mouse.y;
-    const w = 460; const h = 34 + RECIPES.length * 72;
+    const w = 500; const h = 34 + RECIPES.length * 72;
     const x = 30; const y = VIEW_H / 2 - h / 2;
     for (let i = 0; i < RECIPES.length; i++) {
       const ry = y + 38 + i * 72;
