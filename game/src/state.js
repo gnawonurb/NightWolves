@@ -56,7 +56,6 @@ export function createGameState(seed = 7) {
     craftMenu: false,
     craftChoice: 0, // selected recipe index while the menu is open
     ghost: null, // placement preview {kind, x, y, ok} or null
-    biteFlash: 0, // red damage vignette strength (0..1), set by staged bite scenes
     torchTime: 0, // seconds of torch light left
     stats: { gathered: 0, crafted: 0, wolvesDrivenOff: 0, nightsSurvived: 0 },
     endReason: '',

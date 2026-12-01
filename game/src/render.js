@@ -138,20 +138,19 @@ export function render(state, ctx) {
         ctx.beginPath(); ctx.arc((fx + VIEW_W) % VIEW_W, (fy + VIEW_H) % VIEW_H, 2.5, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
-      // the moon: a pale disc with a halo and craters, the night's memory hook
-      // (left of the clock panel, clear of every HUD panel)
-      const mx = 430; const my = 112;
-      const glow = ctx.createRadialGradient(mx, my, 10, mx, my, 95);
-      glow.addColorStop(0, 'rgba(235,240,255,0.30)');
-      glow.addColorStop(1, 'rgba(235,240,255,0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(mx, my, 95, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#e9edf6';
-      ctx.beginPath(); ctx.arc(mx, my, 32, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(160,170,195,0.55)';
-      ctx.beginPath(); ctx.arc(mx - 9, my - 6, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(mx + 10, my + 8, 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(mx + 4, my - 13, 3.5, 0, Math.PI * 2); ctx.fill();
+      // the moon: a pale disc with a soft halo, high and clear of every HUD panel
+      const mx = 440, my = 108;
+      const halo = ctx.createRadialGradient(mx, my, 10, mx, my, 52);
+      halo.addColorStop(0, 'rgba(220,228,245,0.28)');
+      halo.addColorStop(1, 'rgba(220,228,245,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(mx, my, 52, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e8ecf4';
+      ctx.beginPath(); ctx.arc(mx, my, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(170,180,200,0.5)';
+      ctx.beginPath(); ctx.arc(mx - 8, my - 5, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(mx + 7, my + 8, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(mx + 9, my - 9, 3, 0, Math.PI * 2); ctx.fill();
     }
   }
 
