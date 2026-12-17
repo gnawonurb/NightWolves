@@ -1,5 +1,5 @@
-// rng.js — a tiny seeded random-number generator so staged screenshots
-// and world generation are deterministic for a given seed.
+// rng.js — a tiny seeded random-number generator so world generation
+// is deterministic for a given seed.
 export function mulberry32(seed) {
   let a = seed >>> 0;
   return function next() {

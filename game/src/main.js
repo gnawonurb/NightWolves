@@ -7,7 +7,6 @@ import { updateWolves, maybeSpawnWolves, retreatWolves } from './wolves.js';
 import { updateCampfires, RECIPES, tryCraft, placeGhost, canPlace } from './crafting.js';
 import { render } from './render.js';
 import { drawHUD, drawTitle, drawEnd } from './hud.js';
-import { applyShot } from './shots.js';
 import { ensureAudio, toggleMute, sfx } from './audio.js';
 
 const canvas = document.getElementById('game');
@@ -23,17 +22,8 @@ function fitCanvas() {
 fitCanvas();
 window.addEventListener('resize', fitCanvas);
 
-let state;
-const params = new URLSearchParams(location.search);
-const shotParam = Number(params.get('shot') || 0);
-if (shotParam >= 1 && shotParam <= 4) {
-  state = applyShot(shotParam);
-  // Let the staged scene settle for a few frames (flicker, floaters) then hold.
-  state.time = 1.2;
-} else {
-  state = createGameState(7);
-  generateWorld(state);
-}
+let state = createGameState(7);
+generateWorld(state);
 window.__nightWolves = state; // the play-test harness reads state from here
 
 function resetGame() {
@@ -57,7 +47,7 @@ function startGame() {
 }
 
 function update(dt) {
-  if (state.mode !== 'playing' || state.paused || state.frozen) return;
+  if (state.mode !== 'playing' || state.paused) return;
   state.time += dt;
   state.hour += dt / SECONDS_PER_HOUR;
   if (state.hour >= 24) { state.hour -= 24; state.day += 1; }

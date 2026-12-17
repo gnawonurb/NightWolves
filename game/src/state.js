@@ -19,8 +19,6 @@ export function createGameState(seed = 7) {
     rng: makeRng(seed),
     mode: 'title', // title | playing | won | dead
     paused: false,
-    shot: 0, // 0 = live game; 1..4 = staged screenshot scene
-    frozen: false, // staged scenes stop the clock after setup
     time: 0, // real seconds elapsed in this run
     hour: DAY_START_HOUR, // 0..24 clock
     day: 1,

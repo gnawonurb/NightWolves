@@ -181,12 +181,7 @@ export function drawTitle(state, ctx) {
   ctx.fillText('and wood spent on fire is wood not spent on walls. Choose well.', VIEW_W / 2, 376);
   ctx.fillStyle = '#ffe9b0';
   ctx.font = 'bold 22px Georgia, serif';
-  ctx.fillText(state.shot > 0 ? '' : 'Press Enter or click to begin', VIEW_W / 2, 440);
-  if (state.shot > 0) {
-    ctx.font = '16px Georgia, serif';
-    ctx.fillStyle = '#9fb6d8';
-    ctx.fillText('— staged screenshot —', VIEW_W / 2, 440);
-  }
+  ctx.fillText('Press Enter or click to begin', VIEW_W / 2, 440);
 }
 
 export function drawEnd(state, ctx) {
